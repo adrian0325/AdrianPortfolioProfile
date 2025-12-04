@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adrian Mamanao | Backend Developer Portfolio</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons for Services and Socials -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Configure Tailwind theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-dark': '#1e2126',
+                        'secondary-dark': '#292c31',
+                        'neon-blue': '#00ffff',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon': '0 0 10px rgba(0, 255, 255, 0.6), 0 0 20px rgba(0, 255, 255, 0.4)',
+                        'neon-sm': '0 0 5px rgba(0, 255, 255, 0.5)',
+                        'card-hover': '0 4px 15px rgba(0, 255, 255, 0.2)',
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles for effects and layout */
+        .hexagon-shape {
+            width: 300px;
+            height: 346px;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            transform: scale(0.9);
+        }
+        .hexagon-container {
+            position: relative;
+            width: 320px;
+            height: 370px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hexagon-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            background: linear-gradient(45deg, #00ffff, #00bfff);
+            filter: blur(8px);
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .hexagon-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            position: absolute;
+            z-index: 10;
+        }
+
+        .section-padding {
+            padding: 8rem 0;
+        }
+
+        .neon-link:hover {
+            color: #00ffff;
+            text-shadow: 0 0 5px #00ffff;
+            transition: color 0.2s, text-shadow 0.2s;
+        }
+        
+        .active-link {
+            color: #00ffff;
+            text-shadow: 0 0 5px #00ffff;
+        }
+
+        /* 1. View Transition Effect (Fade-in) */
+        .page-content {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .page-content.fade-in {
+            opacity: 1;
+        }
+
+        /* 2. Particle Background Effect */
+        #particle-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Allows clicks to go through */
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background-color: rgba(0, 255, 255, 0.7);
+            border-radius: 50%;
+            animation: move-particle linear infinite;
+        }
+
+        @keyframes move-particle {
+            0% { transform: translate(0, 0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-primary-dark text-white font-sans antialiased min-h-screen">
+
+    <!-- Particle Background Container -->
+    <div id="particle-background"></div>
+
+    <!-- Header & Navigation -->
+    <header class="sticky top-0 z-50 bg-primary-dark/95 backdrop-blur-sm shadow-lg shadow-black/20">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" onclick="showSection('home')" class="text-2xl font-bold text-neon-blue tracking-wider">Portfolio<span class="text-white">.</span></a>
+            <div class="space-x-8 hidden md:flex" id="desktop-nav">
+                <a href="#" onclick="showSection('home')" id="nav-home" class="neon-link font-medium text-neon-blue active-link">Home</a>
+                <a href="#" onclick="showSection('about')" id="nav-about" class="neon-link font-medium hover:text-neon-blue">About</a>
+                <a href="#" onclick="showSection('services')" id="nav-services" class="neon-link font-medium hover:text-neon-blue">Services</a>
+                <a href="#" onclick="showSection('contact')" id="nav-contact" class="neon-link font-medium hover:text-neon-blue">Contact</a>
+            </div>
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" class="md:hidden text-white focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+            </button>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-secondary-dark/95 shadow-lg">
+            <a href="#" onclick="showSection('home')" class="block py-2 px-6 hover:bg-primary-dark text-neon-blue">Home</a>
+            <a href="#" onclick="showSection('about')" class="block py-2 px-6 hover:bg-primary-dark">About</a>
+            <a href="#" onclick="showSection('services')" class="block py-2 px-6 hover:bg-primary-dark">Services</a>
+            <a href="#" onclick="showSection('contact')" class="block py-2 px-6 hover:bg-primary-dark">Contact</a>
+        </div>
+    </header>
+
+    <!-- Main Content Wrapper to handle view switching -->
+    <main id="content-wrapper">
+        <!-- Home Section -->
+        <section id="home" class="section-padding min-h-screen flex items-center bg-primary-dark page-content">
+            <div class="container mx-auto px-6 flex flex-col lg:flex-row items-center justify-between">
+                <!-- Left Content -->
+                <div class="lg:w-1/2 mb-12 lg:mb-0 text-center lg:text-left">
+                    <p class="text-xl sm:text-2xl text-white mb-4">Hello, It's Me</p>
+                    <h1 class="text-4xl sm:text-6xl font-extrabold mb-4">
+                        Adrian Mamanao
+                    </h1>
+                    <h2 class="text-2xl sm:text-4xl font-semibold mb-6">
+                        And I'm a <span class="text-neon-blue shadow-neon-sm">Backend Developer</span><span class="animate-pulse text-neon-blue">|</span>
+                    </h2>
+                    <p class="text-gray-400 max-w-lg mx-auto lg:mx-0 mb-8 text-base sm:text-lg">
+                        I am a passionate Backend Developer, currently focusing on the fundamentals of server-side logic, basic database operations, and creating functional, simple backend structures.
+                    </p>
+                    
+                    <!-- Social Icons -->
+                    <div class="flex justify-center lg:justify-start space-x-4 mb-8">
+                        <a href="#" class="w-10 h-10 flex items-center justify-center rounded-full bg-secondary-dark border border-neon-blue hover:bg-neon-blue hover:text-primary-dark transition-all duration-300 shadow-neon-sm">
+                            <i data-lucide="facebook" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 flex items-center justify-center rounded-full bg-secondary-dark border border-neon-blue hover:bg-neon-blue hover:text-primary-dark transition-all duration-300 shadow-neon-sm">
+                            <i data-lucide="twitter" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 flex items-center justify-center rounded-full bg-secondary-dark border border-neon-blue hover:bg-neon-blue hover:text-primary-dark transition-all duration-300 shadow-neon-sm">
+                            <i data-lucide="instagram" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 flex items-center justify-center rounded-full bg-secondary-dark border border-neon-blue hover:bg-neon-blue hover:text-primary-dark transition-all duration-300 shadow-neon-sm">
+                            <i data-lucide="linkedin" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                    
+                    <!-- Download CV Button was here, now removed. -->
+
+                </div>
+
+                <!-- Right Image with Hexagon Shape -->
+                <div class="lg:w-1/2 flex justify-center lg:justify-end">
+                    <div class="hexagon-container animate-pulse-slow">
+                        <div class="hexagon-glow"></div>
+                        <!-- Profile image set with the URL provided by the user -->
+                        <img src="https://lh3.googleusercontent.com/a/ACg8ocL3EcbjksZ2fDg5IOK2WRITqfJElOsEHs4Y9NJb1zc68gPZx94c=s288-c-no" 
+                            alt="Adrian Mamanao Profile" 
+                            class="hexagon-image border-4 border-primary-dark"
+                            onerror="this.onerror=null;this.src='https://placehold.co/300x346/1e2126/00ffff?text=Profile+Image+Unavailable';">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="section-padding bg-secondary-dark hidden page-content">
+            <div class="container mx-auto px-6 flex flex-col lg:flex-row items-center justify-between">
+                <!-- Left Image with Hexagon Shape (Mirrored) -->
+                <div class="lg:w-1/2 flex justify-center lg:justify-start mb-12 lg:mb-0">
+                    <div class="hexagon-container">
+                        <div class="hexagon-glow"></div>
+                        <!-- Profile image set with the URL provided by the user -->
+                        <img src="https://lh3.googleusercontent.com/a/ACg8ocL3EcbjksZ2fDg5IOK2WRITqfJElOsEHs4Y9NJb1zc68gPZx94c=s288-c-no" 
+                            alt="Adrian Mamanao Profile" 
+                            class="hexagon-image border-4 border-secondary-dark"
+                            onerror="this.onerror=null;this.src='https://placehold.co/300x346/1e2126/00ffff?text=Profile+Image+Unavailable';">
+                    </div>
+                </div>
+
+                <!-- Right Content -->
+                <div class="lg:w-1/2 text-center lg:text-left">
+                    <h2 class="text-4xl sm:text-5xl font-extrabold mb-4">
+                        About <span class="text-neon-blue shadow-neon-sm">Me</span>
+                    </h2>
+                    <h3 class="text-2xl sm:text-3xl font-semibold mb-6">
+                        Backend Developer!
+                    </h3>
+                    
+                    <!-- Main Description -->
+                    <p id="about-main" class="text-gray-400 text-base sm:text-lg mb-4 max-w-lg mx-auto lg:mx-0">
+                        I am a passionate Backend Developer focusing on foundational skills. I can build simple, basic server-side applications, handle routing, manage small databases, and create functional APIs using standard, entry-level methods.
+                    </p>
+
+                    <!-- Extended Description (Hidden by default) -->
+                    <p id="about-extended" class="text-gray-400 text-base sm:text-lg mb-8 max-w-lg mx-auto lg:mx-0 hidden transition-all duration-300">
+                        Beyond the basics, I am committed to learning modern development practices like microservices architecture, cloud deployment (AWS/Azure), and advanced database optimization techniques. I thrive on solving complex problems and ensuring high performance and security in every project.
+                    </p>
+                    
+                    <button id="read-more-btn" class="px-8 py-3 rounded-full bg-neon-blue text-primary-dark font-bold text-lg shadow-neon-sm hover:shadow-neon transition-all duration-300">
+                        Read More
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="section-padding bg-primary-dark hidden page-content">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="text-4xl sm:text-5xl font-extrabold mb-16">
+                    Our <span class="text-neon-blue shadow-neon-sm">Services</span>
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Service Card 1: Web Development -->
+                    <div class="p-8 rounded-xl bg-secondary-dark border border-gray-700 hover:shadow-card-hover transition-all duration-300 group">
+                        <div class="text-neon-blue mb-4 flex justify-center">
+                            <i data-lucide="code" class="w-12 h-12 transition-all duration-300 group-hover:scale-110"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-white">Web Development</h3>
+                        <p class="text-gray-400 mb-6">
+                            Building fast, secure, and responsive websites and web applications from the ground up, with a focus on cutting-edge frontend technologies and clean architectural design.
+                        </p>
+                        <!-- NEW EXTENDED TEXT -->
+                        <p id="service-extended-web" class="text-gray-400 mb-6 hidden transition-all duration-300 text-sm italic">
+                            I specialize in simple, functional backend development using Node.js and basic SQL databases, ensuring the server-side foundation is solid and scalable for future growth. I handle basic routing, API creation, and data modeling.
+                        </p>
+                        <!-- NEW BUTTON WITH ONCLICK HANDLER -->
+                        <button id="service-btn-web" onclick="toggleServiceDetail('web')" class="px-6 py-2 rounded-full bg-neon-blue text-primary-dark font-semibold shadow-neon-sm hover:shadow-neon transition-all duration-300">
+                            Read More
+                        </button>
+                    </div>
+
+                    <!-- Service Card 2 (Highlighted): Graphic Design -->
+                    <div class="p-8 rounded-xl bg-secondary-dark border border-neon-blue shadow-neon-sm hover:shadow-neon transition-all duration-300 group">
+                        <div class="text-neon-blue mb-4 flex justify-center">
+                            <i data-lucide="pencil-ruler" class="w-12 h-12 transition-all duration-300 group-hover:scale-110"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-white">Graphic Design</h3>
+                        <p class="text-gray-400 mb-6">
+                            Creating compelling visual content, including brand identity kits, custom UI/UX assets, and impactful digital graphics that drive engagement and convey your message clearly.
+                        </p>
+                        <!-- NEW EXTENDED TEXT -->
+                        <p id="service-extended-graphic" class="text-gray-400 mb-6 hidden transition-all duration-300 text-sm italic">
+                            While my focus is backend, I deeply understand design principles. This allows me to implement UI/UX assets provided by designers accurately, ensuring the technical output respects the visual identity and user experience.
+                        </p>
+                        <!-- NEW BUTTON WITH ONCLICK HANDLER -->
+                        <button id="service-btn-graphic" onclick="toggleServiceDetail('graphic')" class="px-6 py-2 rounded-full bg-neon-blue text-primary-dark font-semibold shadow-neon hover:shadow-neon-sm transition-all duration-300">
+                            Read More
+                        </button>
+                    </div>
+
+                    <!-- Service Card 3: Digital Marketing -->
+                    <div class="p-8 rounded-xl bg-secondary-dark border border-gray-700 hover:shadow-card-hover transition-all duration-300 group">
+                        <div class="text-neon-blue mb-4 flex justify-center">
+                            <i data-lucide="bar-chart-3" class="w-12 h-12 transition-all duration-300 group-hover:scale-110"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-4 text-white">Digital Marketing</h3>
+                        <p class="text-gray-400 mb-6">
+                            Implementing data-driven strategies for SEO, content marketing, and paid advertising campaigns to increase your online presence, drive targeted traffic, and maximize conversions.
+                        </p>
+                        <!-- NEW EXTENDED TEXT -->
+                        <p id="service-extended-marketing" class="text-gray-400 mb-6 hidden transition-all duration-300 text-sm italic">
+                            I assist with crucial technical SEO aspects like optimizing site speed and integrating structured data markup (JSON-LD) on the backend, which are fundamental tasks that support successful digital marketing and search ranking.
+                        </p>
+                        <!-- NEW BUTTON WITH ONCLICK HANDLER -->
+                        <button id="service-btn-marketing" onclick="toggleServiceDetail('marketing')" class="px-6 py-2 rounded-full bg-neon-blue text-primary-dark font-semibold shadow-neon-sm hover:shadow-neon transition-all duration-300">
+                            Read More
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section-padding bg-primary-dark hidden page-content">
+            <div class="container mx-auto px-6 text-center max-w-2xl">
+                <h2 class="text-4xl sm:text-5xl font-extrabold mb-16">
+                    Contact <span class="text-neon-blue shadow-neon-sm">Me!</span>
+                </h2>
+
+                <form action="#" method="POST" class="space-y-6">
+                    <!-- Two column fields (Name & Email) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <input type="text" placeholder="Full Name" required
+                            class="w-full p-4 rounded-lg bg-secondary-dark border border-gray-700 focus:ring-2 focus:ring-neon-blue focus:outline-none placeholder-gray-400 transition-all duration-200">
+                        <input type="email" placeholder="Email Address" required
+                            class="w-full p-4 rounded-lg bg-secondary-dark border border-gray-700 focus:ring-2 focus:ring-neon-blue focus:outline-none placeholder-gray-400 transition-all duration-200">
+                    </div>
+                    
+                    <!-- Two column fields (Mobile & Subject) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <input type="tel" placeholder="Mobile Number"
+                            class="w-full p-4 rounded-lg bg-secondary-dark border border-gray-700 focus:ring-2 focus:ring-neon-blue focus:outline-none placeholder-gray-400 transition-all duration-200">
+                        <input type="text" placeholder="Email Subject" required
+                            class="w-full p-4 rounded-lg bg-secondary-dark border border-gray-700 focus:ring-2 focus:ring-neon-blue focus:outline-none placeholder-gray-400 transition-all duration-200">
+                    </div>
+
+                    <!-- Message field -->
+                    <textarea placeholder="Your Message" rows="6" required
+                            class="w-full p-4 rounded-lg bg-secondary-dark border border-gray-700 focus:ring-2 focus:ring-neon-blue focus:outline-none placeholder-gray-400 transition-all duration-200 resize-none"></textarea>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full sm:w-auto px-10 py-3 rounded-full bg-neon-blue text-primary-dark font-bold text-lg shadow-neon hover:shadow-neon-sm transition-all duration-300 mt-6">
+                        Send Message
+                    </button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-secondary-dark py-6 text-center text-gray-400">
+        <p>&copy; 2025 Adrian Mamanao. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const sections = ['home', 'about', 'services', 'contact'];
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Function to show only the selected section and update navigation links
+        window.showSection = function(sectionId) {
+            // 1. Update navigation links
+            document.querySelectorAll('#desktop-nav a').forEach(link => {
+                link.classList.remove('active-link', 'text-neon-blue');
+                link.classList.remove('text-white', 'hover:text-neon-blue');
+                
+                // Add base styles
+                link.classList.add('text-white', 'hover:text-neon-blue'); 
+
+                if (link.id === `nav-${sectionId}`) {
+                    link.classList.add('active-link', 'text-neon-blue');
+                    link.classList.remove('text-white', 'hover:text-neon-blue');
+                }
+            });
+
+            // 2. Hide all sections with a fade-out effect
+            sections.forEach(id => {
+                const section = document.getElementById(id);
+                if (section) {
+                    section.classList.remove('fade-in'); 
+                    section.classList.add('hidden');
+                }
+            });
+
+            // 3. Show the selected section with a fade-in effect
+            const activeSection = document.getElementById(sectionId);
+            if (activeSection) {
+                activeSection.classList.remove('hidden');
+                // Use a short timeout to ensure the transition is triggered after the display change
+                setTimeout(() => {
+                    activeSection.classList.add('fade-in'); 
+                }, 10);
+                window.scrollTo(0, 0); 
+            }
+
+            // 4. Close mobile menu if open
+            mobileMenu.classList.add('hidden');
+        }
+
+        // About Me "Read More" logic
+        document.getElementById('read-more-btn').addEventListener('click', function() {
+            const extendedText = document.getElementById('about-extended');
+            const button = document.getElementById('read-more-btn');
+
+            if (extendedText.classList.contains('hidden')) {
+                extendedText.classList.remove('hidden');
+                button.textContent = 'Show Less';
+            } else {
+                extendedText.classList.add('hidden');
+                button.textContent = 'Read More';
+            }
+        });
+        
+        // Function to handle the Read More/Show Less for Services
+        window.toggleServiceDetail = function(serviceKey) {
+            const extendedText = document.getElementById(`service-extended-${serviceKey}`);
+            const button = document.getElementById(`service-btn-${serviceKey}`);
+
+            if (extendedText && button) {
+                if (extendedText.classList.contains('hidden')) {
+                    extendedText.classList.remove('hidden');
+                    button.textContent = 'Show Less';
+                } else {
+                    extendedText.classList.add('hidden');
+                    button.textContent = 'Read More';
+                }
+            }
+        }
+
+
+        // Particle System Generation
+        function createParticles() {
+            const container = document.getElementById('particle-background');
+            const numParticles = 40; 
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            for (let i = 0; i < numParticles; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Set random starting position
+                const startX = Math.random() * 100 + 'vw';
+                const startY = Math.random() * 100 + 'vh';
+                
+                // Set random movement distance (up to 400px in any direction)
+                const moveX = (Math.random() - 0.5) * 400 + 'px';
+                const moveY = (Math.random() - 0.5) * 400 + 'px';
+                
+                // Set random animation duration (10 to 30 seconds)
+                const duration = Math.random() * 20 + 10;
+                
+                // Apply styles
+                particle.style.left = startX;
+                particle.style.top = startY;
+                particle.style.animationDuration = duration + 's';
+                particle.style.animationDelay = (Math.random() * duration) + 's';
+                particle.style.setProperty('--x', moveX);
+                particle.style.setProperty('--y', moveY);
+
+                container.appendChild(particle);
+            }
+        }
+
+
+        // Initial setup: Ensure only the 'home' section is visible on load and run setup
+        document.addEventListener('DOMContentLoaded', () => {
+            showSection('home');
+            createParticles();
+        });
+    </script>
+</body>
+</html>
